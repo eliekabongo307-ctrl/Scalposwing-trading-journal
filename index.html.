@@ -154,9 +154,9 @@ button:disabled{opacity:.5}
 
 <script>
 
-const SUPABASE_URL = "COLLER_ICI_PROJECT_URL";
+const SUPABASE_URL = "https://riabprchcrctqtxoavis.supabase.co";
 
-const SUPABASE_KEY = "COLLER_ICI_PUBLISHABLE_KEY";
+const SUPABASE_KEY = "sb_publishable_m0Zj6Gm22khFJ3JEbej4PA_jQ-qg4bh";
 
 let client = null;
 
