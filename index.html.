@@ -1,0 +1,321 @@
+
+
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>SCALPOSWING TRADING JOURNAL</title>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<style>
+
+*{box-sizing:border-box}
+
+body{margin:0;background:#090909;color:#f5f5f5;font-family:Arial,sans-serif;min-height:100vh}
+
+.container{max-width:1100px;margin:auto;padding:25px}
+
+header{padding:20px 0;border-bottom:1px solid #292929;margin-bottom:35px}
+
+.brand{font-size:21px;font-weight:bold;letter-spacing:1px}
+
+.brand span{color:#c9a34b}
+
+.subtitle{color:#888;font-size:12px;margin-top:8px;letter-spacing:2px}
+
+.panel{max-width:430px;margin:55px auto;background:#141414;border:1px solid #292929;border-radius:14px;padding:28px}
+
+h1{font-size:23px;margin-top:0}
+
+p{color:#999;line-height:1.6;font-size:14px}
+
+label{display:block;font-size:13px;margin:18px 0 8px;color:#ccc}
+
+input{width:100%;padding:14px;background:#090909;border:1px solid #333;border-radius:7px;color:white;font-size:15px}
+
+button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:7px;background:#c9a34b;color:#111;font-weight:bold;font-size:14px}
+
+button.secondary{background:#252525;color:white;border:1px solid #444}
+
+button:disabled{opacity:.5}
+
+.switch{text-align:center;margin-top:20px;font-size:13px;color:#aaa}
+
+.switch a{color:#d8b45d;cursor:pointer}
+
+.message{font-size:13px;margin-top:15px;color:#d8b45d}
+
+.hidden{display:none}
+
+.dashboard{max-width:850px;margin:35px auto}
+
+.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:25px 0}
+
+.card{background:#151515;border:1px solid #292929;border-radius:10px;padding:20px}
+
+.card small{color:#888}
+
+.card h2{font-size:22px;margin-bottom:0;color:#d8b45d}
+
+.section{background:#151515;border:1px solid #292929;border-radius:10px;padding:22px;margin-top:18px}
+
+.logout{max-width:160px;background:#252525;color:white}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="container">
+
+<header>
+
+  <div class="brand">SCALPOSWING <span>TRADING JOURNAL</span></div>
+
+  <div class="subtitle">DISCIPLINE • ANALYSE • PROGRESSION</div>
+
+</header>
+
+<div id="authPanel" class="panel">
+
+  <h1 id="formTitle">Bienvenue</h1>
+
+  <p id="formDescription">Connecte-toi à ton espace personnel de trading.</p>
+
+  <label for="email">Adresse e-mail</label>
+
+  <input id="email" type="email" placeholder="exemple@email.com">
+
+  <label for="password">Mot de passe</label>
+
+  <input id="password" type="password" placeholder="Ton mot de passe">
+
+  <button id="mainButton" onclick="handleAuth()">Se connecter</button>
+
+  <button class="secondary" onclick="googleLogin()">Continuer avec Google</button>
+
+  <div class="switch">
+
+    <span id="switchText">Pas encore de compte ?</span>
+
+    <a id="switchLink" onclick="toggleMode()">Créer un compte</a>
+
+  </div>
+
+  <div id="message" class="message"></div>
+
+</div>
+
+<div id="dashboard" class="dashboard hidden">
+
+  <h1>Tableau de bord</h1>
+
+  <p>Bienvenue dans ton espace personnel.</p>
+
+  <div class="cards">
+
+    <div class="card"><small>Capital actuel</small><h2>—</h2></div>
+
+    <div class="card"><small>Trades enregistrés</small><h2>0</h2></div>
+
+    <div class="card"><small>Taux de réussite</small><h2>—</h2></div>
+
+  </div>
+
+  <div class="section">
+
+    <h2>Mon journal de trading</h2>
+
+    <p>Ton espace de suivi sera configuré dans les prochaines étapes.</p>
+
+  </div>
+
+  <div class="section">
+
+    <h2>Discipline quotidienne</h2>
+
+    <p>Évaluation journalière sur 10 points.</p>
+
+  </div>
+
+  <button class="logout" onclick="logout()">Se déconnecter</button>
+
+</div>
+
+</div>
+
+<script>
+
+const SUPABASE_URL = "COLLER_ICI_PROJECT_URL";
+
+const SUPABASE_KEY = "COLLER_ICI_PUBLISHABLE_KEY";
+
+let client = null;
+
+let signupMode = false;
+
+function showMessage(text){
+
+  document.getElementById("message").textContent = text;
+
+}
+
+function toggleMode(){
+
+  signupMode = !signupMode;
+
+  document.getElementById("formTitle").textContent =
+
+    signupMode ? "Créer mon compte" : "Bienvenue";
+
+  document.getElementById("formDescription").textContent =
+
+    signupMode ? "Crée ton espace personnel." : "Connecte-toi à ton espace personnel de trading.";
+
+  document.getElementById("mainButton").textContent =
+
+    signupMode ? "Créer mon compte" : "Se connecter";
+
+  document.getElementById("switchText").textContent =
+
+    signupMode ? "Déjà un compte ?" : "Pas encore de compte ?";
+
+  document.getElementById("switchLink").textContent =
+
+    signupMode ? "Se connecter" : "Créer un compte";
+
+  showMessage("");
+
+}
+
+function initialize(){
+
+  if(SUPABASE_URL.startsWith("COLLER_") ||
+
+     SUPABASE_KEY.startsWith("COLLER_")){
+
+    showMessage("La connexion à Supabase sera configurée à l'étape suivante.");
+
+    return;
+
+  }
+
+  client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+
+  client.auth.onAuthStateChange((_event,session)=>{
+
+    displaySession(session);
+
+  });
+
+  client.auth.getSession().then(({data})=>{
+
+    displaySession(data.session);
+
+  });
+
+}
+
+function displaySession(session){
+
+  document.getElementById("authPanel").classList.toggle("hidden",!!session);
+
+  document.getElementById("dashboard").classList.toggle("hidden",!session);
+
+}
+
+async function handleAuth(){
+
+  if(!client){
+
+    showMessage("La connexion Supabase n'est pas encore configurée.");
+
+    return;
+
+  }
+
+  const email=document.getElementById("email").value.trim();
+
+  const password=document.getElementById("password").value;
+
+  if(!email || !password){
+
+    showMessage("Entre ton adresse e-mail et ton mot de passe.");
+
+    return;
+
+  }
+
+  const button=document.getElementById("mainButton");
+
+  button.disabled=true;
+
+  showMessage("Chargement...");
+
+  const result=signupMode
+
+    ? await client.auth.signUp({email,password})
+
+    : await client.auth.signInWithPassword({email,password});
+
+  button.disabled=false;
+
+  if(result.error){
+
+    showMessage(result.error.message);
+
+  }else if(signupMode && !result.data.session){
+
+    showMessage("Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse.");
+
+  }else{
+
+    showMessage("Connexion réussie.");
+
+  }
+
+}
+
+async function googleLogin(){
+
+  if(!client){
+
+    showMessage("La connexion Supabase n'est pas encore configurée.");
+
+    return;
+
+  }
+
+  const {error}=await client.auth.signInWithOAuth({
+
+    provider:"google",
+
+    options:{redirectTo:window.location.origin}
+
+  });
+
+  if(error) showMessage(error.message);
+
+}
+
+async function logout(){
+
+  if(client) await client.auth.signOut();
+
+}
+
+initialize();
+
+</script>
+
+</body>
+
+</html>
