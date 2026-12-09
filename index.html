@@ -262,7 +262,7 @@ async function handleAuth(){
 
   const result=signupMode
 
-    ? await client.auth.signUp({email,password})
+    ? await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}})
 
     : await client.auth.signInWithPassword({email,password});
 
