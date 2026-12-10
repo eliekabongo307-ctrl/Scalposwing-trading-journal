@@ -1,321 +1,136 @@
-
-
 <!DOCTYPE html>
-
 <html lang="fr">
-
 <head>
-
 <meta charset="UTF-8">
-
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
+<meta name="theme-color" content="#090909">
 <title>SCALPOSWING TRADING JOURNAL</title>
-
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
-
-*{box-sizing:border-box}
-
-body{margin:0;background:#090909;color:#f5f5f5;font-family:Arial,sans-serif;min-height:100vh}
-
-.container{max-width:1100px;margin:auto;padding:25px}
-
-header{padding:20px 0;border-bottom:1px solid #292929;margin-bottom:35px}
-
-.brand{font-size:21px;font-weight:bold;letter-spacing:1px}
-
-.brand span{color:#c9a34b}
-
-.subtitle{color:#888;font-size:12px;margin-top:8px;letter-spacing:2px}
-
-.panel{max-width:430px;margin:55px auto;background:#141414;border:1px solid #292929;border-radius:14px;padding:28px}
-
-h1{font-size:23px;margin-top:0}
-
-p{color:#999;line-height:1.6;font-size:14px}
-
-label{display:block;font-size:13px;margin:18px 0 8px;color:#ccc}
-
-input{width:100%;padding:14px;background:#090909;border:1px solid #333;border-radius:7px;color:white;font-size:15px}
-
-button{width:100%;padding:14px;margin-top:16px;border:0;border-radius:7px;background:#c9a34b;color:#111;font-weight:bold;font-size:14px}
-
-button.secondary{background:#252525;color:white;border:1px solid #444}
-
-button:disabled{opacity:.5}
-
-.switch{text-align:center;margin-top:20px;font-size:13px;color:#aaa}
-
-.switch a{color:#d8b45d;cursor:pointer}
-
-.message{font-size:13px;margin-top:15px;color:#d8b45d}
-
-.hidden{display:none}
-
-.dashboard{max-width:850px;margin:35px auto}
-
-.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px;margin:25px 0}
-
-.card{background:#151515;border:1px solid #292929;border-radius:10px;padding:20px}
-
-.card small{color:#888}
-
-.card h2{font-size:22px;margin-bottom:0;color:#d8b45d}
-
-.section{background:#151515;border:1px solid #292929;border-radius:10px;padding:22px;margin-top:18px}
-
-.logout{max-width:160px;background:#252525;color:white}
-
+:root{color-scheme:dark;--bg:#090909;--panel:#151515;--line:#2b2b2b;--gold:#c9a34b;--muted:#999;--red:#e06b6b;--green:#69bd8b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f5f5f5;font-family:Arial,sans-serif;min-height:100vh}.container{max-width:1120px;margin:auto;padding:20px}header{padding:16px 0;border-bottom:1px solid var(--line);margin-bottom:22px;display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}.brand{font-size:20px;font-weight:bold;letter-spacing:1px}.brand span{color:var(--gold)}.subtitle{color:#888;font-size:11px;margin-top:7px;letter-spacing:2px}.user{color:var(--muted);font-size:12px;overflow-wrap:anywhere}.panel{max-width:440px;margin:55px auto;background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:26px}.hidden{display:none!important}h1{font-size:24px;margin:0 0 8px}h2{font-size:18px;margin:0 0 14px}h3{font-size:15px;margin:0 0 10px}p,.muted{color:var(--muted);line-height:1.55;font-size:13px}label{display:block;font-size:13px;margin:14px 0 7px;color:#ccc}input,select,textarea{width:100%;padding:12px;background:#090909;border:1px solid #383838;border-radius:7px;color:#fff;font-size:14px}textarea{min-height:76px;resize:vertical}button{cursor:pointer;padding:12px 14px;border:0;border-radius:7px;background:var(--gold);color:#111;font-weight:bold;font-size:13px}button:disabled{opacity:.5;cursor:wait}.wide{width:100%;margin-top:14px}.secondary{background:#262626;color:white;border:1px solid #444}.danger{background:#442323;color:#ffdada}.nav{display:flex;gap:8px;flex-wrap:wrap;margin:18px 0}.nav button{background:#202020;color:#ddd;border:1px solid #333}.nav button.active{background:var(--gold);color:#111;border-color:var(--gold)}.cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px;margin:20px 0}.card,.section{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:18px}.card small{color:var(--muted)}.value{font-size:23px;color:var(--gold);font-weight:bold;margin-top:8px;overflow-wrap:anywhere}.section{margin:14px 0}.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.field{min-width:0}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:14px}.actions button{width:auto}.table-wrap{overflow-x:auto}table{width:100%;border-collapse:collapse;font-size:13px;min-width:650px}th,td{text-align:left;padding:11px 9px;border-bottom:1px solid #303030}th{color:var(--muted);font-weight:normal}.positive{color:var(--green)}.negative{color:var(--red)}.question{padding:13px 0;border-bottom:1px solid #303030}.question p{margin:0 0 10px;color:#eee}.choices{display:flex;gap:18px}.choices label{margin:0;display:flex;align-items:center;gap:7px}.choices input{width:auto}.notice{margin:12px 0;color:var(--gold);font-size:13px;min-height:18px}.pill{display:inline-block;border:1px solid #444;border-radius:20px;padding:4px 8px;font-size:11px;color:#ccc}.empty{padding:22px;text-align:center;color:var(--muted)}.logout{background:#252525;color:white}@media(max-width:620px){.container{padding:14px}.panel{margin:28px auto;padding:20px}.grid{grid-template-columns:1fr}.brand{font-size:17px}.value{font-size:20px}.nav button{flex:1 1 42%}}
 </style>
-
 </head>
-
 <body>
-
 <div class="container">
-
-<header>
-
-  <div class="brand">SCALPOSWING <span>TRADING JOURNAL</span></div>
-
-  <div class="subtitle">DISCIPLINE • ANALYSE • PROGRESSION</div>
-
-</header>
-
+<header><div><div class="brand">SCALPOSWING <span>TRADING JOURNAL</span></div><div class="subtitle">DISCIPLINE • ANALYSE • PROGRESSION</div></div><div id="userLabel" class="user"></div></header>
 <div id="authPanel" class="panel">
-
-  <h1 id="formTitle">Bienvenue</h1>
-
-  <p id="formDescription">Connecte-toi à ton espace personnel de trading.</p>
-
-  <label for="email">Adresse e-mail</label>
-
-  <input id="email" type="email" placeholder="exemple@email.com">
-
-  <label for="password">Mot de passe</label>
-
-  <input id="password" type="password" placeholder="Ton mot de passe">
-
-  <button id="mainButton" onclick="handleAuth()">Se connecter</button>
-
-  <button class="secondary" onclick="googleLogin()">Continuer avec Google</button>
-
-  <div class="switch">
-
-    <span id="switchText">Pas encore de compte ?</span>
-
-    <a id="switchLink" onclick="toggleMode()">Créer un compte</a>
-
-  </div>
-
-  <div id="message" class="message"></div>
-
+<h1 id="formTitle">Bienvenue</h1><p id="formDescription">Connecte-toi à ton espace personnel de trading.</p>
+<label for="email">Adresse e-mail</label><input id="email" type="email" autocomplete="email" placeholder="exemple@email.com">
+<label for="password">Mot de passe</label><input id="password" type="password" autocomplete="current-password" placeholder="Ton mot de passe">
+<button id="mainButton" class="wide" onclick="handleAuth()">Se connecter</button>
+<button class="wide secondary" onclick="googleLogin()">Continuer avec Google</button>
+<p class="muted" style="text-align:center"><span id="switchText">Pas encore de compte ?</span> <a id="switchLink" href="#" onclick="toggleMode();return false" style="color:var(--gold)">Créer un compte</a></p>
+<div id="authMessage" class="notice"></div>
 </div>
-
-<div id="dashboard" class="dashboard hidden">
-
-  <h1>Tableau de bord</h1>
-
-  <p>Bienvenue dans ton espace personnel.</p>
-
-  <div class="cards">
-
-    <div class="card"><small>Capital actuel</small><h2>—</h2></div>
-
-    <div class="card"><small>Trades enregistrés</small><h2>0</h2></div>
-
-    <div class="card"><small>Taux de réussite</small><h2>—</h2></div>
-
-  </div>
-
-  <div class="section">
-
-    <h2>Mon journal de trading</h2>
-
-    <p>Ton espace de suivi sera configuré dans les prochaines étapes.</p>
-
-  </div>
-
-  <div class="section">
-
-    <h2>Discipline quotidienne</h2>
-
-    <p>Évaluation journalière sur 10 points.</p>
-
-  </div>
-
-  <button class="logout" onclick="logout()">Se déconnecter</button>
-
+<main id="app" class="hidden">
+<div class="nav">
+<button class="active" data-tab="home" onclick="showTab('home')">Tableau de bord</button>
+<button data-tab="trade" onclick="showTab('trade')">Ajouter un trade</button>
+<button data-tab="history" onclick="showTab('history')">Historique</button>
+<button data-tab="evaluation" onclick="showTab('evaluation')">Discipline /10</button>
+<button data-tab="settings" onclick="showTab('settings')">Capital & compte</button>
 </div>
-
+<div id="notice" class="notice" role="status"></div>
+<section id="tab-home">
+<h1>Tableau de bord</h1><p>Vue d'ensemble de ton activité de trading.</p>
+<div class="cards">
+<div class="card"><small>Capital actuel estimé</small><div id="currentCapital" class="value">—</div></div>
+<div class="card"><small>Trades enregistrés</small><div id="tradeCount" class="value">0</div></div>
+<div class="card"><small>Taux de réussite</small><div id="winRate" class="value">—</div></div>
+<div class="card"><small>Résultat cumulé</small><div id="totalPnl" class="value">—</div></div>
 </div>
-
+<div class="section"><h2>Derniers trades</h2><div id="recentTrades" class="empty">Aucun trade enregistré.</div></div>
+<div class="section"><h2>Dernière évaluation</h2><div id="lastEvaluation" class="muted">Aucune évaluation enregistrée.</div></div>
+</section>
+<section id="tab-trade" class="hidden">
+<h1 id="tradeFormTitle">Enregistrer un trade</h1><p>Renseigne les informations de ton opération.</p>
+<form id="tradeForm" onsubmit="saveTrade(event)">
+<input type="hidden" id="tradeId">
+<div class="grid">
+<div class="field"><label for="tradeDate">Date</label><input id="tradeDate" type="date" required></div>
+<div class="field"><label for="symbol">Actif</label><input id="symbol" value="XAUUSD" maxlength="30" required></div>
+<div class="field"><label for="direction">Direction</label><select id="direction"><option value="buy">Achat (Buy)</option><option value="sell">Vente (Sell)</option></select></div>
+<div class="field"><label for="result">Résultat</label><select id="result"><option value="open">En cours</option><option value="win">Gagnant</option><option value="loss">Perdant</option><option value="breakeven">Break-even</option></select></div>
+<div class="field"><label for="entry">Prix d'entrée</label><input id="entry" type="number" min="0.00000001" step="any" required></div>
+<div class="field"><label for="stopLoss">Stop loss</label><input id="stopLoss" type="number" min="0.00000001" step="any" required></div>
+<div class="field"><label for="takeProfit">Take profit</label><input id="takeProfit" type="number" min="0.00000001" step="any" required></div>
+<div class="field"><label for="pnl">P&L (gain/perte en devise du compte)</label><input id="pnl" type="number" step="0.01" placeholder="Ex. 12.50"></div>
+</div>
+<label for="tradeNotes">Notes / erreurs / points positifs</label><textarea id="tradeNotes" placeholder="Pourquoi cette entrée ? Qu'as-tu bien fait ou mal fait ?"></textarea>
+<div class="actions"><button id="tradeSaveButton" type="submit">Enregistrer le trade</button><button type="button" class="secondary" onclick="resetTradeForm()">Annuler</button></div>
+</form>
+</section>
+<section id="tab-history" class="hidden">
+<h1>Historique des trades</h1><p>Les opérations de ton compte personnel uniquement.</p>
+<div class="table-wrap"><table><thead><tr><th>Date</th><th>Actif</th><th>Sens</th><th>Entrée</th><th>Résultat</th><th>P&L</th><th>Actions</th></tr></thead><tbody id="tradeRows"></tbody></table></div>
+<div id="historyEmpty" class="empty">Aucun trade enregistré.</div>
+</section>
+<section id="tab-evaluation" class="hidden">
+<h1>Évaluation quotidienne</h1><p>5 questions. Chaque réponse « Oui » vaut 2 points. Maximum : 10/10. Une évaluation par jour.</p>
+<form id="evaluationForm" onsubmit="saveEvaluation(event)">
+<label for="evaluationDate">Date de l'évaluation</label><input id="evaluationDate" type="date" required>
+<div id="questions"></div>
+<label for="evalNote">État d'esprit / psychologie</label><textarea id="evalNote" placeholder="Comment étais-tu mentalement aujourd'hui ?"></textarea>
+<label for="lesson">Leçon retenue</label><textarea id="lesson" placeholder="Qu'as-tu appris aujourd'hui ?"></textarea>
+<label for="nextPlan">Plan pour la prochaine séance</label><textarea id="nextPlan" placeholder="Que vas-tu appliquer ?"></textarea>
+<div class="actions"><button type="submit">Enregistrer mon évaluation</button></div>
+</form>
+<div id="scorePreview" class="muted" style="margin-top:12px">Score : — / 10</div>
+</section>
+<section id="tab-settings" class="hidden">
+<h1>Capital & compte</h1><p>Définis ton capital de départ. Le capital actuel est calculé avec les P&L enregistrés.</p>
+<form id="settingsForm" onsubmit="saveSettings(event)">
+<label for="startingCapital">Capital de départ</label><input id="startingCapital" type="number" min="0" step="0.01" required>
+<label for="currency">Devise</label><select id="currency"><option value="USD">USD ($)</option><option value="CDF">CDF (FC)</option></select>
+<button type="submit">Enregistrer le capital</button>
+</form>
+<div class="section"><h3>Compte connecté</h3><p id="accountEmail"></p><button class="logout" onclick="logout()">Se déconnecter</button></div>
+</section>
+</main>
+</div>
 <script>
-
-const SUPABASE_URL = "https://riabprchcrctqtxoavis.supabase.co";
-
-const SUPABASE_KEY = "sb_publishable_m0Zj6Gm22khFJ3JEbej4PA_jQ-qg4bh";
-
-let client = null;
-
-let signupMode = false;
-
-function showMessage(text){
-
-  document.getElementById("message").textContent = text;
-
-}
-
-function toggleMode(){
-
-  signupMode = !signupMode;
-
-  document.getElementById("formTitle").textContent =
-
-    signupMode ? "Créer mon compte" : "Bienvenue";
-
-  document.getElementById("formDescription").textContent =
-
-    signupMode ? "Crée ton espace personnel." : "Connecte-toi à ton espace personnel de trading.";
-
-  document.getElementById("mainButton").textContent =
-
-    signupMode ? "Créer mon compte" : "Se connecter";
-
-  document.getElementById("switchText").textContent =
-
-    signupMode ? "Déjà un compte ?" : "Pas encore de compte ?";
-
-  document.getElementById("switchLink").textContent =
-
-    signupMode ? "Se connecter" : "Créer un compte";
-
-  showMessage("");
-
-}
-
-function initialize(){
-
-  if(SUPABASE_URL.startsWith("COLLER_") ||
-
-     SUPABASE_KEY.startsWith("COLLER_")){
-
-    showMessage("La connexion à Supabase sera configurée à l'étape suivante.");
-
-    return;
-
-  }
-
-  client = window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-
-  client.auth.onAuthStateChange((_event,session)=>{
-
-    displaySession(session);
-
-  });
-
-  client.auth.getSession().then(({data})=>{
-
-    displaySession(data.session);
-
-  });
-
-}
-
-function displaySession(session){
-
-  document.getElementById("authPanel").classList.toggle("hidden",!!session);
-
-  document.getElementById("dashboard").classList.toggle("hidden",!session);
-
-}
-
-async function handleAuth(){
-
-  if(!client){
-
-    showMessage("La connexion Supabase n'est pas encore configurée.");
-
-    return;
-
-  }
-
-  const email=document.getElementById("email").value.trim();
-
-  const password=document.getElementById("password").value;
-
-  if(!email || !password){
-
-    showMessage("Entre ton adresse e-mail et ton mot de passe.");
-
-    return;
-
-  }
-
-  const button=document.getElementById("mainButton");
-
-  button.disabled=true;
-
-  showMessage("Chargement...");
-
-  const result=signupMode
-
-    ? await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}})
-
-    : await client.auth.signInWithPassword({email,password});
-
-  button.disabled=false;
-
-  if(result.error){
-
-    showMessage(result.error.message);
-
-  }else if(signupMode && !result.data.session){
-
-    showMessage("Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse.");
-
-  }else{
-
-    showMessage("Connexion réussie.");
-
-  }
-
-}
-
-async function googleLogin(){
-
-  if(!client){
-
-    showMessage("La connexion Supabase n'est pas encore configurée.");
-
-    return;
-
-  }
-
-  const {error}=await client.auth.signInWithOAuth({
-
-    provider:"google",
-
-    options:{redirectTo:window.location.origin}
-
-  });
-
-  if(error) showMessage(error.message);
-
-}
-
-async function logout(){
-
-  if(client) await client.auth.signOut();
-
-}
-
-initialize();
-
+const SUPABASE_URL="https://riabprchcrctqtxoavis.supabase.co";
+const SUPABASE_KEY="sb_publishable_m0Zj6Gm22khFJ3JEbej4PA_jQ-qg4bh";
+const client=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+let currentUser=null,settings={starting_capital:0,currency:"USD"},trades=[],evaluations=[],signupMode=false;
+const questionsText=[
+"J'ai respecté mon plan et les critères de ma stratégie.",
+"J'ai attendu une configuration valide sans entrer par impatience ou FOMO.",
+"J'ai respecté mon risque et mon stop loss sans l'élargir.",
+"J'ai respecté mes limites de trades et arrêté après une perte selon mon plan.",
+"J'ai pris mes décisions selon le marché, pas selon mes émotions."
+];
+function localDate(){const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")}
+function money(n){return new Intl.NumberFormat("fr-FR",{maximumFractionDigits:2,minimumFractionDigits:2}).format(Number(n)||0)+" "+(settings.currency||"USD")}
+function safe(s){return String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+function notify(msg){document.getElementById("notice").textContent=msg}
+function authMessage(msg){document.getElementById("authMessage").textContent=msg}
+function toggleMode(){signupMode=!signupMode;document.getElementById("formTitle").textContent=signupMode?"Créer mon compte":"Bienvenue";document.getElementById("formDescription").textContent=signupMode?"Crée ton espace personnel.":"Connecte-toi à ton espace personnel de trading.";document.getElementById("mainButton").textContent=signupMode?"Créer mon compte":"Se connecter";document.getElementById("switchText").textContent=signupMode?"Déjà un compte ?":"Pas encore de compte ?";document.getElementById("switchLink").textContent=signupMode?"Se connecter":"Créer un compte";document.getElementById("password").autocomplete=signupMode?"new-password":"current-password";authMessage("")}
+async function handleAuth(){const email=document.getElementById("email").value.trim(),password=document.getElementById("password").value,btn=document.getElementById("mainButton");if(!email||!password){authMessage("Entre ton adresse e-mail et ton mot de passe.");return}btn.disabled=true;authMessage("Chargement...");try{const res=signupMode?await client.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin}}):await client.auth.signInWithPassword({email,password});if(res.error)throw res.error;if(signupMode&&!res.data.session)authMessage("Compte créé. Vérifie ta boîte e-mail pour confirmer ton adresse.");else authMessage("Connexion réussie.")}catch(e){authMessage(e.message||"Une erreur est survenue.")}finally{btn.disabled=false}}
+async function googleLogin(){const {error}=await client.auth.signInWithOAuth({provider:"google",options:{redirectTo:window.location.origin}});if(error)authMessage(error.message)}
+async function logout(){await client.auth.signOut()}
+function showTab(name){document.querySelectorAll("main section[id^='tab-']").forEach(el=>el.classList.add("hidden"));document.getElementById("tab-"+name).classList.remove("hidden");document.querySelectorAll(".nav button").forEach(b=>b.classList.toggle("active",b.dataset.tab===name));notify("");if(name==="evaluation")loadEvaluationForDate();if(name==="trade"&&!document.getElementById("tradeDate").value)document.getElementById("tradeDate").value=localDate()}
+function buildQuestions(){document.getElementById("questions").innerHTML=questionsText.map((q,i)=>'<div class="question"><p><strong>'+(i+1)+'.</strong> '+safe(q)+'</p><div class="choices"><label><input type="radio" name="answer'+i+'" value="true" required> Oui</label><label><input type="radio" name="answer'+i+'" value="false"> Non</label></div></div>').join("");document.querySelectorAll('#questions input').forEach(el=>el.addEventListener("change",updateScorePreview))}
+function getAnswers(){return questionsText.map((_,i)=>{const el=document.querySelector('input[name="answer'+i+'"]:checked');return el?el.value==="true":null})}
+function updateScorePreview(){const a=getAnswers(),score=a.filter(v=>v===true).length*2;document.getElementById("scorePreview").textContent="Score : "+(a.every(v=>v!==null)?score:"—")+" / 10"}
+function clearEvaluation(){document.getElementById("evaluationForm").reset();document.getElementById("scorePreview").textContent="Score : — / 10"}
+async function loadData(){notify("Chargement de ton journal...");const [s,t,e]=await Promise.all([client.from("journal_settings").select("*").maybeSingle(),client.from("trades").select("*").order("trade_date",{ascending:false}).order("created_at",{ascending:false}),client.from("daily_evaluations").select("*").order("evaluation_date",{ascending:false})]);const err=s.error||t.error||e.error;if(err){notify("Erreur de chargement : "+err.message);return}settings=s.data||{starting_capital:0,currency:"USD"};trades=t.data||[];evaluations=e.data||[];document.getElementById("startingCapital").value=settings.starting_capital??0;document.getElementById("currency").value=settings.currency||"USD";document.getElementById("accountEmail").textContent=currentUser.email||"Compte connecté";document.getElementById("tradeDate").value=localDate();document.getElementById("evaluationDate").value=localDate();renderAll();notify("")}
+function renderAll(){const pnl=trades.reduce((sum,t)=>sum+(Number(t.pnl)||0),0),wins=trades.filter(t=>t.result==="win").length,losses=trades.filter(t=>t.result==="loss").length,closed=wins+losses;document.getElementById("currentCapital").textContent=money(Number(settings.starting_capital||0)+pnl);document.getElementById("tradeCount").textContent=String(trades.length);document.getElementById("winRate").textContent=closed?Math.round(wins/closed*100)+"%":"—";const pnlEl=document.getElementById("totalPnl");pnlEl.textContent=money(pnl);pnlEl.className="value "+(pnl>0?"positive":pnl<0?"negative":"");const recent=trades.slice(0,5);document.getElementById("recentTrades").innerHTML=recent.length?'<div class="table-wrap"><table><thead><tr><th>Date</th><th>Actif</th><th>Résultat</th><th>P&L</th></tr></thead><tbody>'+recent.map(t=>'<tr><td>'+safe(t.trade_date)+'</td><td>'+safe(t.symbol)+'</td><td>'+resultLabel(t.result)+'</td><td>'+money(t.pnl)+'</td></tr>').join("")+'</tbody></table></div>':'Aucun trade enregistré.';document.getElementById("tradeRows").innerHTML=trades.map(t=>'<tr><td>'+safe(t.trade_date)+'</td><td>'+safe(t.symbol)+'</td><td>'+ (t.direction==="buy"?"Achat":"Vente")+'</td><td>'+safe(t.entry_price)+'</td><td>'+resultLabel(t.result)+'</td><td>'+money(t.pnl)+'</td><td><button class="secondary" onclick="editTrade(\''+t.id+'\')">Modifier</button> <button class="danger" onclick="deleteTrade(\''+t.id+'\')">Supprimer</button></td></tr>').join("");document.getElementById("historyEmpty").classList.toggle("hidden",trades.length>0);const last=evaluations[0];document.getElementById("lastEvaluation").textContent=last?"Dernière note : "+last.score+"/10 — "+last.evaluation_date:"Aucune évaluation enregistrée."}
+function resultLabel(r){const labels={win:"Gagnant",loss:"Perdant",breakeven:"Break-even",open:"En cours"};return '<span class="pill">'+(labels[r]||safe(r))+'</span>'}
+function resetTradeForm(){document.getElementById("tradeForm").reset();document.getElementById("tradeId").value="";document.getElementById("tradeDate").value=localDate();document.getElementById("symbol").value="XAUUSD";document.getElementById("tradeFormTitle").textContent="Enregistrer un trade";document.getElementById("tradeSaveButton").textContent="Enregistrer le trade"}
+function editTrade(id){const t=trades.find(x=>x.id===id);if(!t)return;showTab("trade");document.getElementById("tradeId").value=t.id;document.getElementById("tradeDate").value=t.trade_date;document.getElementById("symbol").value=t.symbol;document.getElementById("direction").value=t.direction;document.getElementById("result").value=t.result;document.getElementById("entry").value=t.entry_price;document.getElementById("stopLoss").value=t.stop_loss;document.getElementById("takeProfit").value=t.take_profit;document.getElementById("pnl").value=t.pnl??"";document.getElementById("tradeNotes").value=t.notes??"";document.getElementById("tradeFormTitle").textContent="Modifier le trade";document.getElementById("tradeSaveButton").textContent="Enregistrer les modifications"}
+async function saveTrade(ev){ev.preventDefault();const id=document.getElementById("tradeId").value;const row={trade_date:document.getElementById("tradeDate").value,symbol:document.getElementById("symbol").value.trim().toUpperCase(),direction:document.getElementById("direction").value,result:document.getElementById("result").value,entry_price:Number(document.getElementById("entry").value),stop_loss:Number(document.getElementById("stopLoss").value),take_profit:Number(document.getElementById("takeProfit").value),pnl:document.getElementById("pnl").value===""?null:Number(document.getElementById("pnl").value),notes:document.getElementById("tradeNotes").value.trim()||null};const btn=document.getElementById("tradeSaveButton");btn.disabled=true;try{const res=id?await client.from("trades").update(row).eq("id",id):await client.from("trades").insert(row);if(res.error)throw res.error;resetTradeForm();await loadData();showTab("history");notify(id?"Trade modifié.":"Trade enregistré.")}catch(e){notify("Impossible d'enregistrer : "+e.message)}finally{btn.disabled=false}}
+async function deleteTrade(id){if(!confirm("Supprimer définitivement ce trade ?"))return;const {error}=await client.from("trades").delete().eq("id",id);if(error){notify("Suppression impossible : "+error.message);return}await loadData();notify("Trade supprimé.")}
+async function saveSettings(ev){ev.preventDefault();const row={user_id:currentUser.id,starting_capital:Number(document.getElementById("startingCapital").value),currency:document.getElementById("currency").value,updated_at:new Date().toISOString()};const {error}=await client.from("journal_settings").upsert(row,{onConflict:"user_id"});if(error){notify("Impossible d'enregistrer le capital : "+error.message);return}await loadData();notify("Capital de départ enregistré.")}
+async function loadEvaluationForDate(){const date=document.getElementById("evaluationDate").value||localDate();const ev=evaluations.find(x=>x.evaluation_date===date);clearEvaluation();if(!ev)return;ev.answers.forEach((v,i)=>{const el=document.querySelector('input[name="answer'+i+'"][value="'+String(v)+'"]');if(el)el.checked=true});document.getElementById("evalNote").value=ev.note||"";document.getElementById("lesson").value=ev.lesson||"";document.getElementById("nextPlan").value=ev.next_plan||"";updateScorePreview()}
+async function saveEvaluation(ev){ev.preventDefault();const answers=getAnswers();if(answers.some(v=>v===null)){notify("Réponds aux cinq questions.");return}const row={user_id:currentUser.id,evaluation_date:document.getElementById("evaluationDate").value,answers,score:answers.filter(Boolean).length*2,note:document.getElementById("evalNote").value.trim()||null,lesson:document.getElementById("lesson").value.trim()||null,next_plan:document.getElementById("nextPlan").value.trim()||null,updated_at:new Date().toISOString()};const {error}=await client.from("daily_evaluations").upsert(row,{onConflict:"user_id,evaluation_date"});if(error){notify("Impossible d'enregistrer l'évaluation : "+error.message);return}await loadData();await loadEvaluationForDate();notify("Évaluation enregistrée : "+row.score+"/10.")}
+async function onSession(session){currentUser=session?.user||null;document.getElementById("authPanel").classList.toggle("hidden",!!currentUser);document.getElementById("app").classList.toggle("hidden",!currentUser);document.getElementById("userLabel").textContent=currentUser?currentUser.email:"";if(currentUser){buildQuestions();await loadData()}else{trades=[];evaluations=[]}}
+document.getElementById("evaluationDate").value=localDate();
+document.getElementById("evaluationDate").addEventListener("change",loadEvaluationForDate);
+buildQuestions();
+client.auth.onAuthStateChange((_event,session)=>{setTimeout(()=>onSession(session),0)});
+client.auth.getSession().then(({data,error})=>{if(error)authMessage(error.message);onSession(data.session)});
 </script>
-
 </body>
-
 </html>
